@@ -262,8 +262,9 @@ def calculate_cost(run_url):
     # Get pricing
     pricing = get_model_pricing(model_name)
 
-    # Get history
-    history = run.history(pandas=False)
+    # Get every history row. run.history() returns at most `samples` rows (default
+    # 500) and samples them, so longer runs would lose steps.
+    history = run.history(samples=max(run.lastHistoryStep + 1, 500), pandas=False)
     if not history:
         raise ValueError("Run history is empty. Cannot calculate cost.")
 
